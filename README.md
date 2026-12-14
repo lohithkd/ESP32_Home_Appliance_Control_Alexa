@@ -4,6 +4,11 @@ Control two lights and a fan independently by voice. The ESP32 connects to Sinri
 
 [Open the Arduino sketch](ESP32_Alexa_Home_Automation/ESP32_Alexa_Home_Automation.ino) · [Sinric Pro portal](https://portal.sinric.pro/) · [Alexa setup guide](https://help.sinric.pro/pages/alexa)
 
+## Step-by-step setup guides
+
+1. [Set up Sinric Pro and the ESP32](docs/SINRIC_PRO_SETUP.md) to create the three switches, configure the sketch and test each relay channel.
+2. [Link Amazon Alexa](docs/ALEXA_SETUP.md) to discover the switches, test voice commands and troubleshoot account linking.
+
 ## Devices and GPIO connections
 
 | Example Alexa name | Sinric Pro ID in the sketch | Relay input | ESP32 GPIO | Example command |
