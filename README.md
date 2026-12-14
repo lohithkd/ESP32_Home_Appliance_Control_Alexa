@@ -1,72 +1,61 @@
-# ESP32-Based Home Appliance Control Using Amazon Alexa
+# ESP32 home automation with Amazon Alexa
 
-## 1. Project Overview
+Control two lights and a fan independently by voice. The ESP32 connects to Sinric Pro over Wi-Fi. When Alexa sends a power command, Sinric Pro calls the function for that device and the ESP32 switches the corresponding relay.
 
-This project demonstrates an IoT-based home automation system using an ESP32 microcontroller and Amazon Alexa.
+[Open the Arduino sketch](ESP32_Alexa_Home_Automation/ESP32_Alexa_Home_Automation.ino) · [Sinric Pro portal](https://portal.sinric.pro/) · [Alexa setup guide](https://help.sinric.pro/pages/alexa)
 
-The system allows users to control a fan through voice commands. ESP32 communicates over Wi-Fi and processes commands received through an IoT integration service.
+## Devices and GPIO connections
 
-**Project completion:** 2024  
-**Documentation status:** Reconstructed from project recollection. Original implementation files and evidence are unavailable.
+| Example Alexa name | Sinric Pro ID in the sketch | Relay input | ESP32 GPIO | Example command |
+| --- | --- | --- | --- | --- |
+| Desk Light | `LIGHT1_ID` | IN1 | 5 | “Alexa, turn on Desk Light.” |
+| Room Light | `LIGHT2_ID` | IN2 | 18 | “Alexa, turn off Room Light.” |
+| Table Fan | `FAN_ID` | IN3 | 4 | “Alexa, turn on Table Fan.” |
 
-## 2. Objectives
+All three channels support ON and OFF. The fan runs as a switch with no speed control. The names above are examples. Use the names you assign in Sinric Pro when speaking to Alexa.
 
-- Develop a voice-controlled home automation system.
-- Interface ESP32 with a fan control system.
-- Understand Wi-Fi-based communication.
-- Explore Amazon Alexa integration with IoT devices.
-- Implement remote appliance switching.
+## What you need
 
-## 3. Hardware Requirements
+- An ESP32 development board with GPIO 5, 18 and 4 available, plus a USB data cable
+- Three active-low relay channels compatible with 3.3 V control signals, a suitable power supply and jumper wires
+- Wi-Fi with internet access, a Sinric Pro account and the Alexa app
+- Arduino IDE with the ESP32 board package and the [SinricPro library](https://github.com/sinricpro/esp8266-esp32-sdk)
 
-- ESP32 Development Board
-- Relay Module
-- Fan
-- Suitable power supply
-- Connecting wires
+The firmware sets each relay output to `HIGH` (off) in `setup()` before connecting to Wi-Fi. A command to turn a device on sets its output to `LOW`.
 
-## 4. Software Requirements
+> **Bench testing**  
+> Check your relay module's input voltage and trigger polarity before connecting it. Test the relay indicators with the appliances disconnected. The table covers the low-voltage control inputs only. Leave mains wiring to a qualified electrician.
 
-- Arduino IDE
-- ESP32 Board Support Package
-- Amazon Alexa
-- Wi-Fi connectivity
-- IoT integration service (original platform not yet identified)
+## Set up the ESP32
 
-## 5. Working Principle
+1. In the [Sinric Pro portal](https://portal.sinric.pro/), create three devices of type **Switch**. Give each one a distinct name and copy its device ID. Use the same app key and app secret for all three.
+2. In Arduino IDE, install **esp32 by Espressif Systems** (3.x) from Boards Manager. In Library Manager, install **SinricPro** and its dependencies **ArduinoJson** and **WebSockets**.
+3. Copy the entire `ESP32_Alexa_Home_Automation` sketch folder outside your Git checkout. Open the copied `.ino` file in Arduino IDE. Keep the copy containing your credentials private.
+4. Replace the seven placeholders at the top of the local sketch using the table below.
+5. Select your ESP32 board and port, then upload the sketch. Open Serial Monitor at **115200 baud**. After the ESP32 joins Wi-Fi, it prints its IP address.
+6. Switch each device on and off from Sinric Pro. Check that only the intended relay responds before linking Alexa.
 
-1. The user provides a voice command through Amazon Alexa.
-2. The configured IoT integration service processes the command.
-3. The command is communicated to the ESP32 through Wi-Fi.
-4. ESP32 processes the received instruction.
-5. The output control changes the relay state.
-6. The fan is switched ON or OFF.
+| Setting | Value to enter in your local copy |
+| --- | --- |
+| `WIFI_SSID`, `WIFI_PASSWORD` | Wi-Fi network name and password |
+| `APP_KEY`, `APP_SECRET` | Sinric Pro application credentials |
+| `LIGHT1_ID`, `LIGHT2_ID`, `FAN_ID` | The three unique switch IDs, in the order shown above |
 
-## 6. Applications
+## Link Amazon Alexa
 
-- Smart home automation
-- Voice-controlled appliances
-- IoT-based appliance management
-- Wireless home control systems
+In the Alexa app, open **Skills & Games**, search for **Sinric Pro** and enable the skill. Sign in to the same Sinric Pro account. Say “Alexa, discover devices,” then check that the three switches appear under **Devices**.
 
-## 7. Learning Outcomes
+Try “Alexa, turn on Desk Light.” With the example mapping, Serial Monitor should print `Light 1: ON` and GPIO 5 should go low. Turning it off should print `Light 1: OFF` and return GPIO 5 to high.
 
-- ESP32 programming
-- Wi-Fi communication
-- IoT architecture
-- Relay interfacing concepts
-- Voice assistant integration
+## Troubleshooting
 
-## 8. Project History
+| Symptom | What to check |
+| --- | --- |
+| Serial Monitor keeps printing dots | The sketch waits for Wi-Fi before starting Sinric Pro. Check the network name and password. |
+| Wi-Fi connects but the switches stay offline | Verify internet access and the app key, app secret and device IDs in the local copy. |
+| Alexa switches the wrong relay | Match each device ID to its GPIO in the first table. Check the relay inputs with the loads disconnected. |
+| Sinric Pro works but Alexa cannot find a switch | Check the account linked to the Alexa skill and repeat discovery. |
 
-This project was completed in 2024 and successfully demonstrated fan control using Amazon Alexa.
+## Project history
 
-This repository contains reconstructed documentation rather than original 2024 source files.
-
-## 9. Future Improvements
-
-- Multiple appliance control
-- Fan speed control
-- Appliance status monitoring
-- Mobile application integration
-3
+The original 2024 demonstration controlled a fan with Alexa. The sketch in this repository uses Sinric Pro for two lights and a fan. The original fan-only firmware is unavailable.
