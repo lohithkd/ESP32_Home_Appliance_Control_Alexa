@@ -1,51 +1,37 @@
-// Exercise the real sketch against small stand-ins for Arduino and Sinric Pro.
-#include <cassert>
-#include <iostream>
-#include <map>
-#include <string>
-
-using String = std::string;
-constexpr int HIGH = 1, LOW = 0, OUTPUT = 3, WL_CONNECTED = 3;
-std::map<int, int> modes, levels;
-const std::map<int, int> allOff{{5, HIGH}, {18, HIGH}, {4, HIGH}};
-void pinMode(int pin, int mode) { modes[pin] = mode; }
-void digitalWrite(int pin, int level) {
-    assert(modes.at(pin) == OUTPUT);
-    levels[pin] = level;
-}
-void delay(int) { assert(false && "Unexpected Wi-Fi wait"); }
-struct {
-    void begin(int baud) { assert(baud == 115200); }
-    void print(const char*) {}
-    void println(const char* = "") {}
-    void printf(const char*, const char*) {}
-} Serial;
-struct {
-    void begin(const char*, const char*) { assert(levels == allOff); }
-    int status() { return WL_CONNECTED; }
-    const char* localIP() { return "192.0.2.1"; }
-} WiFi;
-
-struct SinricProSwitch {
-    using Callback = bool (*)(const String&, bool&);
-    Callback callback = nullptr;
-    void onPowerState(Callback fn) { callback = fn; }
-};
-struct {
-    std::map<String, SinricProSwitch> devices;
-    SinricProSwitch& operator[](const String& id) { return devices[id]; }
-    void begin(const char*, const char*) { assert(devices.size() == 3); }
-    int polls = 0;
-    void handle() { ++polls; }
-} SinricPro;
-
-#include <firmware.ino>
+#include "board.h"
 
 int main() {
+    ticks = UINT32_MAX - 1000;
+    const uint32_t boot = ticks;
     setup();
+#ifdef INVALID_SETTINGS
+    loop();
+    assert(!configurationOK && levels == allOff);
+    assert(WiFi.starts == 0 && SinricPro.starts == 0 && SinricPro.polls == 0);
+    std::cout << "PASS: invalid configuration blocked before network access\n";
+    return 0;
+#endif
+    assert(WiFi.starts == 1 && SinricPro.starts == 0);
+    ticks = boot + 14999U;
+    loop();
+    assert(WiFi.retries == 0);
+    ticks = boot + 15000U;
+    loop();
+    loop();
+    assert(WiFi.retries == 1 && SinricPro.polls == 0);
+    WiFi.online = true;
     assert(levels == allOff);
     loop();
     assert(SinricPro.polls == 1);
+    levels[5] = LOW;
+    WiFi.online = false;
+    loop();
+    ticks += 15000;
+    loop();
+    assert(levels.at(5) == LOW && WiFi.retries == 2 && SinricPro.polls == 1);
+    WiFi.online = true;
+    loop();
+    assert(SinricPro.starts == 1 && SinricPro.polls == 2 && levels.at(5) == LOW);
     const String ids[] = {LIGHT1_ID, LIGHT2_ID, FAN_ID};
     const int pins[] = {5, 18, 4};
     // For every starting state, send each possible command twice.

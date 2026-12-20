@@ -1,5 +1,6 @@
 #include <Arduino.h>
 #include <WiFi.h>
+#include <string.h>
 #include <SinricPro.h>
 #include <SinricProSwitch.h>
 
@@ -33,19 +34,26 @@ bool onFanPowerState(const String &deviceId, bool &state) {
   return true;
 }
 
-void setupWiFi() {
-  Serial.print("Connecting to Wi-Fi");
-  WiFi.begin(WIFI_SSID, WIFI_PASSWORD);
+bool configurationOK = false;
+bool cloudStarted = false;
+bool wifiUp = false;
+uint32_t lastAttempt = 0;
 
-  while (WiFi.status() != WL_CONNECTED) {
-    Serial.print(".");
-    delay(500);
-  }
+bool configured(const char *value, const char *placeholder) {
+  return value[0] != '\0' && strcmp(value, placeholder) != 0;
+}
 
-  Serial.println();
-  Serial.println("Wi-Fi connected!");
-  Serial.print("IP address: ");
-  Serial.println(WiFi.localIP());
+bool validSettings() {
+  return configured(WIFI_SSID, "YOUR_WIFI_SSID") &&
+         configured(WIFI_PASSWORD, "YOUR_WIFI_PASSWORD") &&
+         configured(APP_KEY, "YOUR_APP_KEY") &&
+         configured(APP_SECRET, "YOUR_APP_SECRET") &&
+         configured(LIGHT1_ID, "YOUR_LIGHT1_ID") &&
+         configured(LIGHT2_ID, "YOUR_LIGHT2_ID") &&
+         configured(FAN_ID, "YOUR_FAN_ID") &&
+         strcmp(LIGHT1_ID, LIGHT2_ID) != 0 &&
+         strcmp(LIGHT1_ID, FAN_ID) != 0 &&
+         strcmp(LIGHT2_ID, FAN_ID) != 0;
 }
 
 void setupSinricPro() {
@@ -73,10 +81,45 @@ void setup() {
   digitalWrite(RELAY2, HIGH);
   digitalWrite(RELAY3, HIGH);
 
-  setupWiFi();
-  setupSinricPro();
+  configurationOK = validSettings();
+  if (!configurationOK) {
+    Serial.println("Check secrets.h: fill all fields and use three distinct switch IDs.");
+    return;
+  }
+  Serial.println("Connecting to Wi-Fi");
+  WiFi.begin(WIFI_SSID, WIFI_PASSWORD);
+  lastAttempt = millis();
 }
 
 void loop() {
+  if (!configurationOK) {
+    delay(100);
+    return;
+  }
+  const uint32_t now = millis();
+  if (WiFi.status() != WL_CONNECTED) {
+    if (wifiUp) {
+      wifiUp = false;
+      lastAttempt = now;
+      Serial.println("Wi-Fi lost. Relay outputs unchanged.");
+    }
+    if (now - lastAttempt >= 15000U) {
+      lastAttempt = now;
+      Serial.println("Retrying Wi-Fi");
+      WiFi.reconnect();
+    }
+    delay(10);
+    return;
+  }
+  if (!wifiUp) {
+    wifiUp = true;
+    Serial.println("Wi-Fi connected!");
+    Serial.print("IP address: ");
+    Serial.println(WiFi.localIP());
+    if (!cloudStarted) {
+      setupSinricPro();
+      cloudStarted = true;
+    }
+  }
   SinricPro.handle();
 }

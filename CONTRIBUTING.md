@@ -25,6 +25,10 @@ Keep appliances disconnected. Use only the low-voltage control side and observe 
 | Desk Light off | `Light 1: OFF` | IN2 |
 | Room Light off | `Light 2: OFF` | None |
 
+## Check a Wi-Fi outage
+
+With loads disconnected, turn on the desk channel. Disable the test hotspot for at least 20 seconds. Check for the loss message followed by a retry. The desk indicator should remain on. Restore the hotspot, wait for an IP address and confirm that the dashboard can turn the desk channel off again. Record reconnect time and any unexpected output changes.
+
 ## Submit changes
 
 - Keep each pull request focused. Explain the issue and how to reproduce the fix.

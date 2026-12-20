@@ -4,6 +4,24 @@ Control two lights and a fan independently by voice. The ESP32 connects to Sinri
 
 [Open the Arduino sketch](ESP32_Alexa_Home_Automation/ESP32_Alexa_Home_Automation.ino) · [Sinric Pro portal](https://portal.sinric.pro/) · [Alexa setup guide](https://help.sinric.pro/pages/alexa)
 
+## Try the switches on a laptop
+
+Use Git, a POSIX shell and a C++17 compiler on Linux, macOS or WSL. No board, credentials or cloud account needed. This demo calls the sketch's power handlers using simulated pins.
+
+```sh
+git clone https://github.com/lohithkd/ESP32_Home_Appliance_Control_Alexa.git
+cd ESP32_Home_Appliance_Control_Alexa
+sh tests/run.sh demo desk:on fan:on desk:off
+```
+
+```text
+desk:on -> GPIO5=LOW GPIO18=HIGH GPIO4=HIGH
+fan:on -> GPIO5=LOW GPIO18=HIGH GPIO4=LOW
+desk:off -> GPIO5=HIGH GPIO18=HIGH GPIO4=LOW
+```
+
+The fan stays on when the desk light turns off. Try adding `room:on` or `fan:off` to the command. Every run starts with all outputs off.
+
 ## Step-by-step setup guides
 
 1. [Set up Sinric Pro and the ESP32](docs/SINRIC_PRO_SETUP.md) to create the three switches, configure the sketch and test each relay channel.
@@ -56,10 +74,13 @@ Try “Alexa, turn on Desk Light.” With the example mapping, Serial Monitor sh
 
 | Symptom | What to check |
 | --- | --- |
-| Serial Monitor keeps printing dots | The sketch waits for Wi-Fi before starting Sinric Pro. Check the network name and password. |
+| `Check secrets.h` | Replace every placeholder, use a password-protected network and check that all three IDs are distinct. |
+| `Retrying Wi-Fi` | Check the network name and password. The sketch requests a reconnect every 15 seconds while offline. |
 | Wi-Fi connects but the switches stay offline | Verify internet access and the app key, app secret and device IDs in the local copy. |
 | Alexa switches the wrong relay | Match each device ID to its GPIO in the first table. Check the relay inputs with the loads disconnected. |
 | Sinric Pro works but Alexa cannot find a switch | Check the account linked to the Alexa skill and repeat discovery. |
+
+**If Wi-Fi drops**, the sketch retains the last commanded outputs. A running fan can stay on while voice control is unavailable. The sketch resumes polling Sinric Pro when Wi-Fi returns. Verify the actual device state after reconnecting.
 
 ## Test without a board
 
@@ -69,13 +90,13 @@ Run this command from the repository root with a POSIX shell and a C++17 compile
 sh tests/run.sh
 ```
 
-Expected output
+First result
 
 ```text
 PASS: startup, polling and 96 relay commands
 ```
 
-The [test](tests/relay_test.cpp) runs the sketch with simulated GPIO, Wi-Fi and Sinric Pro interfaces. It checks that all outputs are off before Wi-Fi starts, then sends ON and OFF twice to each switch from all eight relay combinations. Each command must leave the other two outputs unchanged. The test uses dummy credentials.
+The [test](tests/relay_test.cpp) runs the sketch with simulated GPIO, Wi-Fi and Sinric Pro interfaces. It checks that all outputs are off before Wi-Fi starts, then sends ON and OFF twice to each switch from all eight relay combinations. Each command must leave the other two outputs unchanged. The suite also checks retry timing across timer rollover, disconnect and reconnect behaviour, unchanged placeholders and duplicate IDs. The test uses dummy credentials.
 
 For the real ESP32 build, relay indicators and Alexa checks, follow the [bench checklist](CONTRIBUTING.md#bench-checklist). The simulation cannot check library compatibility, network access or electrical behaviour during reset.
 

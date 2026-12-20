@@ -66,7 +66,8 @@ The outputs are active-low. ON drives the selected pin `LOW` and OFF drives it `
 | Symptom | Next check |
 | --- | --- |
 | The compiler cannot find `SinricPro.h` or `WebSocketsClient.h` | Check the [library installation steps](https://help.sinric.pro/pages/tutorials/general/install-sinricpro-library) and restart the build. |
-| The monitor keeps printing dots | Check the network name, password and Wi-Fi band. The sketch waits here before starting Sinric Pro. |
+| `Check secrets.h` | Fill every setting and give the three switches distinct IDs. Rebuild and upload. |
+| `Retrying Wi-Fi` | Check the network name, password and Wi-Fi band. The sketch retries every 15 seconds. |
 | You see an IP address but all devices stay offline | Check internet access and the matching App Key and App Secret. Upload again after editing the local copy. |
 | Only one switch fails or the wrong serial message appears | Compare each ID with its device name in the portal. Check for duplicate IDs. |
 | The serial message is correct but the wrong channel lights up | Compare the relay input labels with the GPIO table while the appliances remain disconnected. |
