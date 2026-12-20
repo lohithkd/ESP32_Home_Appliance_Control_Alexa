@@ -35,8 +35,8 @@ The firmware sets each relay output to `HIGH` (off) in `setup()` before connecti
 
 1. In the [Sinric Pro portal](https://portal.sinric.pro/), create three devices of type **Switch**. Give each one a distinct name and copy its device ID. Use the same app key and app secret for all three.
 2. In Arduino IDE, install **esp32 by Espressif Systems** (3.x) from Boards Manager. In Library Manager, install **SinricPro** and its dependencies **ArduinoJson** and **WebSockets**.
-3. Copy the entire `ESP32_Alexa_Home_Automation` sketch folder outside your Git checkout. Open the copied `.ino` file in Arduino IDE. Keep the copy containing your credentials private.
-4. Replace the seven placeholders at the top of the local sketch using the table below.
+3. Inside `ESP32_Alexa_Home_Automation`, copy [secrets.example.h](ESP32_Alexa_Home_Automation/secrets.example.h) to `secrets.h`. Keep both files beside the sketch. Git ignores the local copy.
+4. Fill in the seven values in `secrets.h` using the table below. Open the [sketch](ESP32_Alexa_Home_Automation/ESP32_Alexa_Home_Automation.ino) in Arduino IDE. Never share the local header or compiled firmware.
 5. Select your ESP32 board and port, then upload the sketch. Open Serial Monitor at **115200 baud**. After the ESP32 joins Wi-Fi, it prints its IP address.
 6. Switch each device on and off from Sinric Pro. Check that only the intended relay responds before linking Alexa.
 

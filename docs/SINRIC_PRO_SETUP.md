@@ -30,7 +30,7 @@ Choose **Switch** for the fan too. The sketch uses `SinricProSwitch` for all thr
 
 ## 3. Fill in the seven settings
 
-Edit only the text **inside the double quotes** near the top of your private sketch. Leave the GPIO definitions unchanged if you use the mapping above.
+Copy `secrets.example.h` to `secrets.h` in the sketch folder. Edit only the text **inside the double quotes** in `secrets.h`. Leave the GPIO definitions unchanged if you use the mapping above.
 
 | Setting | What to enter |
 | --- | --- |

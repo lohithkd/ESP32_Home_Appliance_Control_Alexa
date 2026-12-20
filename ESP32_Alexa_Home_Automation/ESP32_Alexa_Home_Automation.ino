@@ -3,18 +3,8 @@
 #include <SinricPro.h>
 #include <SinricProSwitch.h>
 
-// ---------- Wi-Fi credentials ----------
-#define WIFI_SSID       "KD"
-#define WIFI_PASSWORD   "............"
-
-// ---------- SinricPro credentials ----------
-#define APP_KEY         "ab48da24-8c78-4052-931b-78da3fdba"
-#define APP_SECRET      "30d853a3-9649-4817-bfd8-763cb55c41ff-8458aab0-6acc-48cf-ada1-544ad9aaf030"
-
-// Copy each Device ID from your SinricPro dashboard.
-#define LIGHT1_ID       "6b16c13d9ea140585cdb5ddb"
-#define LIGHT2_ID       "6b16c16f9ea140585cdb5e7a"
-#define FAN_ID          "6b16c1809ea140585cdb5eb5"
+// Copy secrets.example.h to secrets.h beside this file before uploading.
+#include "secrets.h"
 
 // ---------- ESP32 relay GPIO pins ----------
 #define RELAY1 5    // Light 1
