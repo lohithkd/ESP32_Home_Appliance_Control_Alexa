@@ -1,0 +1,28 @@
+name: Firmware checks
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Exercise simulated relays and Wi-Fi recovery
+        run: |
+          sh tests/run.sh
+          sh tests/run.sh demo desk:on fan:on desk:off
+      - uses: arduino/setup-arduino-cli@v2
+      - name: Install ESP32 support and dependencies
+        run: |
+          index=https://espressif.github.io/arduino-esp32/package_esp32_index.json
+          arduino-cli core update-index --additional-urls "$index"
+          arduino-cli core install esp32:esp32 --additional-urls "$index"
+          arduino-cli lib install ArduinoJson WebSockets SinricPro
+      - name: Compile for ESP32 Dev Module using placeholders
+        run: |
+          cd ESP32_Alexa_Home_Automation
+          cp secrets.example.h secrets.h
+          arduino-cli compile --fqbn esp32:esp32:esp32 .
