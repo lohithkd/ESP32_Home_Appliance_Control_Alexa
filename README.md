@@ -61,6 +61,28 @@ Try “Alexa, turn on Desk Light.” With the example mapping, Serial Monitor sh
 | Alexa switches the wrong relay | Match each device ID to its GPIO in the first table. Check the relay inputs with the loads disconnected. |
 | Sinric Pro works but Alexa cannot find a switch | Check the account linked to the Alexa skill and repeat discovery. |
 
+## Test without a board
+
+Run this command from the repository root with a POSIX shell and a C++17 compiler (Linux, macOS or WSL).
+
+```sh
+sh tests/run.sh
+```
+
+Expected output
+
+```text
+PASS: startup, polling and 96 relay commands
+```
+
+The [test](tests/relay_test.cpp) runs the sketch with simulated GPIO, Wi-Fi and Sinric Pro interfaces. It checks that all outputs are off before Wi-Fi starts, then sends ON and OFF twice to each switch from all eight relay combinations. Each command must leave the other two outputs unchanged. The test uses dummy credentials.
+
+For the real ESP32 build, relay indicators and Alexa checks, follow the [bench checklist](CONTRIBUTING.md#bench-checklist). The simulation cannot check library compatibility, network access or electrical behaviour during reset.
+
 ## Project history
 
 The original 2024 demonstration controlled a fan with Alexa. The sketch in this repository uses Sinric Pro for two lights and a fan. The original fan-only firmware is unavailable.
+
+## Contributing and licence
+
+See [CONTRIBUTING.md](CONTRIBUTING.md) for bug reports and testing. Original project code and documentation are available under the [MIT licence](LICENSE). External libraries and services retain their own terms.
